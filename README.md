@@ -34,7 +34,7 @@
 
 ## Установка
 
-**В Claude.** Скачать `gost-drafting.skill` со страницы [Releases](../../releases) и загрузить его в настройках
+**В Claude.** Скачать [`dist/gost-drafting.skill`](dist/gost-drafting.skill) и загрузить его в настройках
 скиллов (если это разрешено в организации). Либо положить папку `gost-drafting` в каталог скиллов Claude Code.
 
 **Зависимости:** Python 3.10+, `matplotlib`, `numpy`; для DXF - `ezdxf`; для точных метрик шрифта - `fontTools`.
@@ -91,4 +91,6 @@ gost-drafting/
 │   ├── kicad_wks.py    рамка ЕСКД для KiCad
 │   └── simple.py       наглядные листы
 └── examples/           эталонный комплект, самопроверка, примеры по платам
+dist/gost-drafting.skill   тот же скилл одним архивом для загрузки в Claude
+docs/img/                  изображения для README
 ```
