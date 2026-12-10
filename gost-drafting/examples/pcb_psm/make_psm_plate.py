@@ -3,6 +3,7 @@
 чертёж; материалы слоёв - в спецификации, раздел «Материалы». Лист 1 - плата с отверстиями (условные знаки,
 таблица), размеры, допуск расположения крепёжных отверстий; лист 2 - структура (разрез А-А) и таблица слоёв.
 Проверка скилла на образце MALT SYSTEM (РВНЕ.758755.001 СБ, КОМПАС)."""
+import argparse
 import collections
 import os
 import sys
@@ -124,8 +125,9 @@ def build(pcb, out):
 
 
 if __name__ == "__main__":
-    pcb = sys.argv[1] if len(sys.argv) > 1 else \
-        "/home/claude/psm/power_switch_module-main/project_kicad/power_switch_module.kicad_pcb"
-    out = sys.argv[2] if len(sys.argv) > 2 else "/home/claude/psm/out"
-    for kk, vv in build(pcb, out).items():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pcb", help="Файл power_switch_module.kicad_pcb")
+    parser.add_argument("out", nargs="?", default="out", help="Каталог выдачи")
+    args = parser.parse_args()
+    for kk, vv in build(args.pcb, args.out).items():
         print(kk, vv)

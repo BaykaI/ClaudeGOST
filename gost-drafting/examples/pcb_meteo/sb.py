@@ -89,6 +89,6 @@ def build(out):
 
 
 if __name__ == "__main__":
-    rep = build(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/meteo/out")
+    rep = build(sys.argv[1] if len(sys.argv) > 1 else "out")
     for k, v in rep.items():
         print(k, v if not isinstance(v, list) else (len(v), v[:12]))

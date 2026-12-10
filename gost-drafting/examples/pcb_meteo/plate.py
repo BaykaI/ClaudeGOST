@@ -140,7 +140,7 @@ def build(out):
 
 
 if __name__ == "__main__":
-    pr, li, cnt, sl = build(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/meteo/out")
+    pr, li, cnt, sl = build(sys.argv[1] if len(sys.argv) > 1 else "out")
     print("check:", pr)
     print("lint:", li)
     print(dict(cnt), dict(sl))

@@ -146,4 +146,4 @@ def build(out):
 
 
 if __name__ == "__main__":
-    print("наездов:", build(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/meteo/out"))
+    print("наездов:", build(sys.argv[1] if len(sys.argv) > 1 else "out"))

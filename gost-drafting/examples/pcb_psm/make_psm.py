@@ -3,6 +3,7 @@
 принятом на практике в ООО «MALT SYSTEM» (РВНЕ.468349.001СБ, КОМПАС, A2). Здесь - A3, 4:1, три листа (плата - горизонтально):
 1 - сторона установки, 2 - вид Б (нижняя сторона), 3 - варианты установки.
 Запуск: python make_psm.py <путь к .kicad_pcb> <папка вывода>"""
+import argparse
 import collections
 import math
 import os
@@ -139,8 +140,9 @@ def build(pcb, out):
 
 
 if __name__ == "__main__":
-    pcb = sys.argv[1] if len(sys.argv) > 1 else \
-        "/home/claude/psm/power_switch_module-main/project_kicad/power_switch_module.kicad_pcb"
-    out = sys.argv[2] if len(sys.argv) > 2 else "/home/claude/psm/out"
-    for k, v in build(pcb, out).items():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pcb", help="Файл power_switch_module.kicad_pcb")
+    parser.add_argument("out", nargs="?", default="out", help="Каталог выдачи")
+    args = parser.parse_args()
+    for k, v in build(args.pcb, args.out).items():
         print(k, v)
