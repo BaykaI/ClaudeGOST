@@ -108,8 +108,9 @@ mk.render("МК.pdf", png_prefix="mk")
 `python normcheck.py tt tt.txt`.
 
 ## simple.py - наглядный («попсовый») чертёж пользователя
-Без изменений из `C:\WORK\gostlib\simple.py`: цветной A3, `Simple(head, ns)`, `new_sheet`, `fill/line/txt/lead/
-hdim/vdim/block/table`, `check`. Только как дополнение к ЕСКД-комплекту.
+Для новых наглядных листов применяй [архивный шаблон](illustrated.md) из `scripts/archive_simple.py`.
+`ArchiveSimple(head, ns)` наследует `simple.Simple`. Используй `new_sheet(n, title, foot)`, `positions`, `composition`, `legend`.
+`save(pdf, fig, png)` проверяет обрамление и пересечения до записи. Проверка шаблона — `python examples/selftest_archive.py`.
 
 ## examples/
 `make_examples.py` - эталонные листы: деталь (A4, разрез, допуски, шероховатость), СБ + спецификация, Э3 + ПЭ3,
