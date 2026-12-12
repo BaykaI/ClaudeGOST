@@ -14,7 +14,7 @@ sh = E.Sheet("A3", "Корпус", "МГТУ.731143.010", "Д16Т ГОСТ 4784-
 v = E.V(sh, ox, oy, k)                                 # вид: модельные мм -> мм листа
 v.rect(x0, y0, x1, y1); v.poly(pts); v.circle(x, y, r); v.arc(x, y, r, a0, a1); v.hidden(p, q); v.center(p, q)
 v.cross(x, y, r)                                       # центровые
-v.hatch([внешний_контур, вырез1, ...], step=2.0, angle=45)   # штриховка ГОСТ 2.306 (шаг в мм листа)
+v.hatch([внешний_контур, вырез1, ...], step=2.0, angle=45, phase=0)   # шаг и сдвиг по нормали в мм листа
 v.dim(p, q, off, "40", "h"|"v"|"a", tol=("+0,1", "-0,05"))   # линейный размер с отклонениями
 sh.diam(c, r, ang, "⌀10H7"); sh.radius(c, r, ang, "R5"); sh.angle_dim(c, r, a0, a1, "30°")
 sh.leader(tip, pos, "4 отв. ⌀3,2", under="")            # выноска с полкой

@@ -45,7 +45,7 @@ S = 0.5                                                # толщина спло
 LW_MAIN = S
 LW_S = S                                               # рамка и основная надпись - тоже основная линия (единая s)
 LW_THIN = 0.25                                         # тонкая s/2...s/3
-LW_CUT = 1.0                                           # разомкнутая (штрихи секущей плоскости) s...1,5s
+LW_CUT = 0.70                                          # разомкнутая (штрихи секущей плоскости) s...1,5s
 
 
 def _dash(*mm):
@@ -362,21 +362,25 @@ class Sheet:
         self.solid(tri)
 
     # ------------------------------------------------------------------------------------------- штриховка, обрывы
-    def hatch(self, rings, step=2.0, angle=45.0, lw=LW_THIN, track="text"):
+    def hatch(self, rings, step=2.0, angle=45.0, lw=LW_THIN, track="text", phase=0.0):
         """Штриховка ГОСТ 2.306 (металлы - 45°, шаг 1-10 мм по площади; смежные детали - встречный наклон или другой
-        шаг). rings - список контуров [[(x,y)...], ...]: первый - внешний, остальные - вырезы (правило чёт-нечет)."""
+        шаг). rings - список контуров [[(x,y)...], ...]: первый - внешний, остальные - вырезы (правило чёт-нечет).
+        phase - сдвиг штрихов по нормали в мм листа. Для соседней детали можно задать step/2."""
+        if not math.isfinite(step) or step <= 0 or not math.isfinite(phase):
+            raise ValueError("Шаг штриховки должен быть положительным, сдвиг конечным")
+        phase %= step
         a = math.radians(angle)
         u = np.array([math.cos(a), math.sin(a)])            # направление штриха
         nv = np.array([-u[1], u[0]])                        # нормаль - по ней идём шагом
         allp = np.array([p for r in rings for p in r], float)
-        proj = allp @ nv
+        proj = allp @ nv - phase
         k0, k1 = math.floor(proj.min() / step) + 1, math.ceil(proj.max() / step)
         edges = []
         for r in rings:
             r = [np.array(p, float) for p in r]
             edges += list(zip(r, r[1:] + r[:1]))
         for k in range(k0, k1):
-            c = k * step
+            c = k * step + phase
             ts = []
             for p, q in edges:
                 dp, dq = p @ nv - c, q @ nv - c
@@ -1005,6 +1009,11 @@ class Sheet:
         S = [(p, q, sg, kd, w) for (p, q), (sg, kd, w) in allsegs]
         lead = [x for x in S if x[3] == "leader"]
         dl = [x for x in S if x[3] == "dimline"]
+        for a in (s for s in S if s[3] == "cut"):
+            for b in dl:
+                pt = _cross(a[0], a[1], b[0], b[1])
+                if pt and a[2] != b[2]:
+                    bad.append("секущая пересекает размерную линию около (%.1f, %.1f)" % pt)
         ext = [x for x in S if x[3] == "ext"]
         hat = [x for x in S if x[3] == "hatch"]
         for i in range(len(lead)):
@@ -1150,7 +1159,7 @@ class Sheet:
             doc.linetypes.add(n, pattern=p, description=n)
         doc.layers.add("ESKD_THICK", color=7, lineweight=50)
         doc.layers.add("ESKD_THIN", color=8, lineweight=25)
-        doc.layers.add("ESKD_CUT", color=7, lineweight=100)
+        doc.layers.add("ESKD_CUT", color=7, lineweight=round(100 * LW_CUT))
         doc.layers.add("ESKD_TEXT", color=3, lineweight=25)
         doc.layers.add("ESKD_FILL", color=7)
         fontfile = os.path.basename(FONT_FILE) if FONT_FILE else "isocpeur.ttf"
@@ -1158,7 +1167,7 @@ class Sheet:
         msp = doc.modelspace()
 
         def layer(w):
-            return "ESKD_CUT" if w >= 0.9 else ("ESKD_THICK" if w >= 0.4 else "ESKD_THIN")
+            return "ESKD_CUT" if w >= LW_CUT else ("ESKD_THICK" if w >= 0.4 else "ESKD_THIN")
 
         def lt(ls):
             return _LS_NAME.get(ls, "CONTINUOUS") if not isinstance(ls, str) else "CONTINUOUS"
@@ -1642,9 +1651,9 @@ class V:
     def rect(self, x0, y0, x1, y1, w=LW_MAIN, hatch=None):
         self.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], w, hatch)
 
-    def hatch(self, rings, step=2.0, angle=45.0):
+    def hatch(self, rings, step=2.0, angle=45.0, phase=0.0):
         """Штриховка в координатах модели; шаг - в мм ЛИСТА (ГОСТ 2.306 не зависит от масштаба)."""
-        self.sh.hatch([[self.p(*q) for q in r] for r in rings], step=step, angle=angle)
+        self.sh.hatch([[self.p(*q) for q in r] for r in rings], step=step, angle=angle, phase=phase)
 
     def circle(self, x, y, r, w=LW_MAIN, ls="-"):
         self.sh.circle(self.p(x, y), r * self.k, w, ls)
