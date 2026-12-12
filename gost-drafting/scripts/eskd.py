@@ -86,16 +86,16 @@ def _font_metrics(path):
     """(cap/em, средняя ширина/em) из файла шрифта; при неудаче - значения GOST type BU."""
     try:
         from fontTools.ttLib import TTFont
-        f = TTFont(path, lazy=True)
-        em = f["head"].unitsPerEm
-        cap = getattr(f["OS/2"], "sCapHeight", 0) or 0
-        cm = f.getBestCmap()
-        gs = f.getGlyphSet()
-        if not cap:
-            cap = gs[cm[ord("Н")]].height if hasattr(gs[cm[ord("Н")]], "height") else 0.69 * em
-        sample = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯабвгдежзиклмнопрстуфхцчшэюя0123456789 ,.-"
-        w = [gs[cm[ord(c)]].width for c in sample if ord(c) in cm]
-        return cap / em, (sum(w) / len(w)) / em
+        with TTFont(path, lazy=True) as f:
+            em = f["head"].unitsPerEm
+            cap = getattr(f["OS/2"], "sCapHeight", 0) or 0
+            cm = f.getBestCmap()
+            gs = f.getGlyphSet()
+            if not cap:
+                cap = gs[cm[ord("Н")]].height if hasattr(gs[cm[ord("Н")]], "height") else 0.69 * em
+            sample = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯабвгдежзиклмнопрстуфхцчшэюя0123456789 ,.-"
+            w = [gs[cm[ord(c)]].width for c in sample if ord(c) in cm]
+            return cap / em, (sum(w) / len(w)) / em
     except Exception:
         return 1002 / 1460, 0.495
 
